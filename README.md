@@ -20,10 +20,10 @@ docker compose -f docker-compose.dev.yaml up --build --detach
 # First run only: create the index the app expects
 docker compose -f docker-compose.dev.yaml exec elasticsearch curl -X PUT http://localhost:9200/darkweb-tor-index-single
 
-# Open http://localhost and sign up. Accounts are local to your MongoDB; no email needed.
+# Open http://localhost:3000 and sign up. Accounts are local to your MongoDB; no email needed.
 ```
 
-The dev frontend calls the API directly at `http://localhost:5000/api/v1`, so the API's loopback port mapping is required.
+In development, use **http://localhost:3000** (the React dev server). The nginx proxy on port 80 follows the production layout and proxies to `web:80`, but the dev server listens on 3000, so the proxy returns 502 Bad Gateway in dev mode. The dev frontend calls the API directly at `http://localhost:5000/api/v1`, so the API's loopback port mapping is required.
 
 ## Stopping
 
