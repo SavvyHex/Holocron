@@ -89,8 +89,39 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     restart: 'no'
+  tor:
+    container_name: tor
+    profiles: ['crawler']
+    build:
+      context: ./crawler/tor
+    restart: 'no'
+  crawler:
+    container_name: crawler
+    profiles: ['crawler']
+    depends_on:
+      - tor
+      - elasticsearch
+    build:
+      context: ./crawler
+    volumes:
+      - ./crawler:/app
+      - crawler-data:/data
+    environment:
+      ES_URI: 'http://elasticsearch:9200'
+      ES_CRAWLER_INDEX: 'darkweb-tor-index-single'
+      TOR_SOCKS: 'socks5h://tor:9050'
+      MAX_PAGES_PER_RUN: 100
+      MAX_DEPTH: 1
+      MAX_PAGES_PER_DOMAIN: 10
+      WORKERS: 4
+      DOMAIN_DELAY_SEC: 5
+      RECRAWL_HOURS: 24
+      LOOP_SLEEP_MIN: 60
+      ALLOWED_CATEGORIES: 'index,forum,other'
+    restart: 'no'
 
 volumes:
+  crawler-data:
   mongo-data:
   mongo-config:
   api-node-modules:

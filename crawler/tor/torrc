@@ -1,0 +1,5 @@
+# SOCKS proxy for the crawler container only (not published on the host).
+SocksPort 0.0.0.0:9050
+SocksPolicy accept *
+DataDirectory /var/lib/tor
+Log notice stdout

@@ -81,3 +81,33 @@ docker compose -f docker-compose.prod.yml up --build --detach
 ```
 
 The production compose still points at QCRI's cluster and its frontend at `https://dizzy.cibr.qcri.org`; use development mode for local runs.
+
+## Crawler (Holocron addition)
+
+The `crawler/` folder fills your local index. It is small on purpose: it fetches pages through a Tor container, drops anything unwanted, and writes the rest to `darkweb-tor-index-single` in the shape the UI reads.
+
+```
+seeds.txt -> fetch via Tor (tor:9050) -> safety filter -> parse -> Elasticsearch
+              (robots.txt, 5s per site)    (drop + quarantine)   (same doc id on recrawl)
+```
+
+Run it (the `crawler` profile keeps it off unless you ask):
+
+```zsh
+docker compose -f docker-compose.dev.yaml up -d --build           # the normal stack
+docker compose -f docker-compose.dev.yaml --profile crawler up -d --build tor crawler
+docker compose -f docker-compose.dev.yaml logs -f crawler         # progress
+docker compose -f docker-compose.dev.yaml stop crawler tor        # stop
+```
+
+Limits and safety (all adjustable in `docker-compose.dev.yaml` or `crawler/`):
+
+- Starts at `crawler/seeds.txt`, follows links 1 level deep, max 10 pages per site and 100 pages per run.
+- GET only, `text/html` only, 1 MB per page, no forms, logins, downloads or images. Honors robots.txt.
+- Stores title, a 300 character summary, language and category only, not full page text.
+- `crawler/blocked_terms.txt`: a page that matches a term is never stored. Its links are not followed, its whole domain is quarantined and already-indexed pages from it are deleted. Only hashes are logged.
+- Only categories in `ALLOWED_CATEGORIES` (`index,forum,other`) are kept. Marketplaces, pornography and crypto services are dropped.
+- The keyword filter is English only and is not perfect. Keep the crawl small, read what lands in the index, and add terms.
+- Re-crawl: with `--loop` the crawler re-queues pages older than `RECRAWL_HOURS` and runs again every `LOOP_SLEEP_MIN` minutes.
+
+Tests (no Tor or Docker needed): `cd crawler && pip install -r requirements.txt && python -m unittest discover -s tests`

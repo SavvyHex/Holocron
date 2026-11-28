@@ -1,0 +1,56 @@
+# Pages whose title, text or URL match any term (case-insensitive, whole words)
+# are SKIPPED: never stored or indexed, their links are not followed, and the
+# whole domain is quarantined. Only a hash of the URL and the reason are logged.
+# Add more as you see fit. English only; non-English content is not covered.
+child porn
+child sexual
+csam
+cp links
+pedo
+paedo
+pedophile
+paedophile
+preteen
+jailbait
+lolita
+loli
+underage sex
+hitman
+hit man
+contract killing
+murder for hire
+buy cocaine
+buy heroin
+buy meth
+buy fentanyl
+buy mdma
+buy lsd
+buy weed
+buy cannabis
+buy guns
+buy firearms
+buy ammo
+buy weapons
+buy passport
+buy fake id
+fake passport
+fake id
+counterfeit money
+counterfeit bills
+fake money
+stolen credit card
+credit card dumps
+fullz
+cvv shop
+carding
+bank logs
+hacked accounts
+ransomware as a service
+ddos for hire
+hacking service
+human trafficking
+organ for sale
+darknet market
+darknet vendor
+vendor bond
+escrow release
