@@ -7,13 +7,13 @@ services:
     links:
       - web
     ports:
-      - '80:80'
+      - '127.0.0.1:80:80'
     restart: 'no'
   mongo:
     container_name: 'mongo'
     image: mongo:5.0-focal
     ports:
-      - '27017:27017'
+      - '127.0.0.1:27017:27017'
     volumes:
       - mongo-data:/data/db
       - mongo-config:/data/configdb
@@ -22,14 +22,25 @@ services:
     container_name: 'mongo-express'
     image: mongo-express
     ports:
-      - '8081:8081'
+      - '127.0.0.1:8081:8081'
     depends_on:
       - mongo
+    restart: 'no'
+  elasticsearch:
+    container_name: elasticsearch
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.23
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
     restart: 'no'
   api:
     container_name: api
     links:
       - mongo
+      - elasticsearch
     build:
       context: ./api
       dockerfile: Dockerfile.dev
@@ -43,7 +54,7 @@ services:
       RATE_LIMIT_WINDOW_MS: 60000
       RATE_LIMIT_MAX: 100
       MONGO_URI: 'mongodb://mongo:27017/dizzy'
-      ES_URI: 'http://es.cibr.qcri.org'
+      ES_URI: 'http://elasticsearch:9200'
       ES_PING_TIMEOUT_MS: 20000
       ES_CRAWLER_INDEX: 'darkweb-tor-index-single'
       ES_CRAWLER_INDEX_OLD: 'tor-temp'
@@ -60,7 +71,7 @@ services:
       FROM_EMAIL: 'no-reply@dizzy.cibr.qcri.org'
       FROM_NAME: 'Dizzy'
     ports:
-      - '5000:5000'
+      - '127.0.0.1:5000:5000'
     restart: 'no'
   web:
     container_name: web
@@ -76,7 +87,7 @@ services:
     environment:
       NODE_ENV: 'developement'
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     restart: 'no'
 
 volumes:
@@ -84,3 +95,4 @@ volumes:
   mongo-config:
   api-node-modules:
   web-node-modules:
+  es-data:
