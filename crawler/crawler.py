@@ -138,12 +138,14 @@ def wait_for_tor(cfg):
 
 
 def wait_for_es(indexer):
-    for _ in range(60):
+    for i in range(120):
         try:
             indexer.ensure_index()
+            print("[crawler] Elasticsearch is ready", flush=True)
             return
-        except Exception as e:
-            print("[crawler] waiting for Elasticsearch (%s)" % type(e).__name__, flush=True)
+        except Exception:
+            if i % 6 == 0:  # Elasticsearch needs up to a minute to boot; log every 30s, not every 5s
+                print("[crawler] waiting for Elasticsearch to start ...", flush=True)
             time.sleep(5)
     raise SystemExit("Elasticsearch never became ready")
 
